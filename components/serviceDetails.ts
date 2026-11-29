@@ -1,3 +1,48 @@
+// Et punkt i videoens egne piksler, [x, y].
+export type Point = [number, number];
+
+// Et lite kort som spretter opp på selve videoen: en fordel, og én setning
+// som forklarer den. Setningen må få plass på to linjer i den smaleste ruta
+// (260 px), ellers går kortet opp i brikken. Det er rundt 55 tegn.
+export type VideoNote = { title: string; text: string };
+
+// Det som skjer i en jobbvideo, tid for tid: hvilket vindu som blir ferdig
+// når, og et før-bilde til avslutningen. Kameraet må stå stille gjennom hele
+// videoen. Alt er målt i videoens egne piksler og sekunder, så strekene
+// sitter på glasset uansett hvor stor ruta er.
+export type VideoStory = {
+  // Videoens bredde og høyde.
+  size: [number, number];
+  // Avspillingsfart mens det jobbes. Fra det siste vinduet er ferdig, går
+  // videoen i vanlig fart.
+  rate: number;
+  // Det som telles i brikken: «Vindu 2 av 4».
+  unit: string;
+  // Høyden kortene står på, målt til underkanten. Rett over vinduene, der
+  // bildet bare viser tak og himmel.
+  notesY: number;
+  steps: {
+    // Sekundet montøren går fra vinduet.
+    doneAt: number;
+    // Kanten av glasset, med klokka fra øverst til venstre.
+    outline: Point[];
+    // Kortet som spretter opp over vinduet når det er ferdig.
+    note: VideoNote;
+  }[];
+  // De siste sekundene, når bildet står stille: før-bildet sveiper over
+  // glasset og av igjen.
+  finale: {
+    startAt: number;
+    // Et utsnitt av videoens første bilde, og hvor i videoen det hører hjemme.
+    still: { src: string; x: number; y: number; width: number; height: number };
+    // Glassflatene før-bildet skal vises i. Stolpene mellom dem er de samme
+    // før og etter, men lyset på dem er det ikke, så de holdes utenfor.
+    panes: Point[][];
+    before: VideoNote;
+    after: VideoNote;
+  };
+};
+
 // En stående video av en jobb, uten lyd. Vises i en VideoTile.
 export type JobVideo = {
   src: string;
@@ -6,6 +51,7 @@ export type JobVideo = {
   caption: string;
   meta: string;
   length: string;
+  story?: VideoStory;
 };
 
 // Videoen i toppen av en tjenesteside, i stedet for stillbildet.
@@ -25,7 +71,69 @@ export const boligVideo: JobVideo = {
   alt: "Simon monterer solfilm på fire stuevinduer i en bolig, vist i hurtigfilm",
   caption: "Solfilm på vinduene, mot innsyn og varme.",
   meta: "Bolig · oktober 2026",
-  length: "1 min",
+  // 51 sekunder i halvannen fart, og ni i vanlig.
+  length: "45 sek",
+  // Tidene er lest av videoen bilde for bilde, og kantene er målt i det
+  // siste bildet. Byttes videofila, må begge deler måles på nytt.
+  story: {
+    size: [540, 960],
+    rate: 1.5,
+    unit: "Vindu",
+    notesY: 290,
+    steps: [
+      {
+        doneAt: 11.3,
+        outline: [[42.5, 323], [135.5, 318], [135.5, 517], [42.5, 514]],
+        note: {
+          title: "Mindre varme inn",
+          text: "Filmen sender solvarmen ut igjen før den når rommet.",
+        },
+      },
+      {
+        doneAt: 25.8,
+        outline: [[162.5, 315.5], [267.5, 314.5], [267.5, 520], [162.5, 518.5]],
+        note: {
+          title: "Mindre blending",
+          text: "Skarpt lys dempes. Skjermer blir lettere å se.",
+        },
+      },
+      {
+        doneAt: 38.6,
+        outline: [[294.5, 314.5], [399.5, 317.5], [399.5, 520], [294.5, 520]],
+        note: {
+          title: "Mindre innsyn",
+          text: "På dagen ser du ut. Utenfra er glasset et speil.",
+        },
+      },
+      {
+        doneAt: 50.6,
+        outline: [[428.5, 319.5], [520.5, 326], [520.5, 518.5], [428.5, 519.5]],
+        note: {
+          title: "Du beholder vinduene",
+          text: "Filmen legges på glasset du har. Ingenting byttes.",
+        },
+      },
+    ],
+    finale: {
+      startAt: 56,
+      still: {
+        src: "/brand/videoes/bolig-solfilm-foer.webp",
+        x: 40,
+        y: 312,
+        width: 362,
+        height: 212,
+      },
+      // Det fjerde glasset er ei dør som står i en annen vinkel til slutt,
+      // så før-bildet passer ikke der.
+      panes: [
+        [[41, 321.5], [137, 316.5], [137, 520], [41, 516]],
+        [[161, 314], [269, 313], [269, 523], [161, 521]],
+        [[293, 313], [401, 316], [401, 522], [293, 523]],
+      ],
+      before: { title: "Før", text: "Du ser rett inn." },
+      after: { title: "Etter", text: "Glasset speiler." },
+    },
+  },
 };
 
 export type ServiceDetail = {
