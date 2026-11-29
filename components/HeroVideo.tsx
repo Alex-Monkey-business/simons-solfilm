@@ -13,15 +13,17 @@ export function HeroVideo({ video }: { video: HeroVideoData }) {
       <VideoTile video={video} />
 
       {video.aside ? (
-        // bottom-36, ikke lavere: tekstplata nederst i videoen er rundt 115 px
-        // høy, og stillbildet skal ligge over den, ikke foran teksten.
-        <div className="absolute bottom-36 left-0 hidden w-[230px] overflow-hidden rounded-[var(--r-xl)] border border-line-strong bg-bg-card shadow-[0_24px_48px_-16px_rgba(0,0,0,0.8)] lg:block">
-          <div className="relative aspect-[4/3]">
+        // Stillbildet ligger foran terrassegulvet i videoen: under vinduene,
+        // der strekene og før-bildet tegnes, og over tekstplata. Fra lg er
+        // ruta alltid 360 x 640, så det er 175 px mellom de to. Derfor
+        // bottom-32 og et lavt bilde, 16:9 — i 4:3 dekket det to av vinduene.
+        <div className="absolute bottom-32 left-0 hidden w-[210px] overflow-hidden rounded-[var(--r-xl)] border border-line-strong bg-bg-card shadow-[0_24px_48px_-16px_rgba(0,0,0,0.8)] lg:block">
+          <div className="relative aspect-[16/9]">
             <Image
               src={video.aside.src}
               alt={video.aside.alt}
               fill
-              sizes="230px"
+              sizes="210px"
               className="object-cover"
             />
           </div>

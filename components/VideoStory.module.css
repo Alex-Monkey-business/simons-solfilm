@@ -1,0 +1,153 @@
+/* Streken er 1,6 enheter i videoens piksler. Ruta er 260–470 px bred og
+   videoen 540, så det blir rundt én skjermpiksel overalt. Med
+   vector-effect: non-scaling-stroke ville bredden vært eksakt, men da regner
+   nettleserne stiplingen i skjermpiksler, og opptegningen under bryter. */
+.outline {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  /* Når videoen starter på nytt, toner streken ut før stiplingen nullstilles.
+     Uten forsinkelsen ville den bare forsvunnet. */
+  transition:
+    opacity 320ms var(--ease-out),
+    stroke-dashoffset 0s 320ms;
+}
+
+.outline[data-done="true"] {
+  animation: trace 1100ms var(--ease-out) forwards;
+}
+
+@keyframes trace {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0.95;
+  }
+  65% {
+    stroke-dashoffset: 0;
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.45;
+  }
+}
+
+.sweep {
+  stroke: var(--text);
+  stroke-width: 1.6;
+  opacity: 0;
+  transition: opacity 180ms var(--ease-out);
+}
+
+.sweep[data-on="true"] {
+  opacity: 0.9;
+}
+
+/* Streken fra vinduet opp til kortet, med et punkt der den treffer glasset.
+   Den vokser oppover fra vinduet, og kortet spretter opp idet den er framme. */
+.stem line {
+  stroke: var(--text);
+  stroke-width: 1.6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    opacity 200ms var(--ease-out),
+    stroke-dashoffset 0s 200ms;
+}
+
+.stem[data-on="true"] line {
+  opacity: 0.9;
+  stroke-dashoffset: 0;
+  transition:
+    opacity 0s 240ms,
+    stroke-dashoffset 240ms var(--ease-out) 240ms;
+}
+
+.stem circle {
+  fill: var(--text);
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out);
+}
+
+.stem[data-on="true"] circle {
+  opacity: 1;
+  transition: opacity 200ms var(--ease-out) 140ms;
+}
+
+/* Kortet står med underkanten på en fast høyde over vinduene og vokser
+   oppover. Sideveis står det midt over sitt vindu, men aldri nærmere kanten
+   av ruta enn 12 px. I den smaleste ruta fyller det derfor hele bredden. */
+.note {
+  --w: min(100% - 24px, 250px);
+  position: absolute;
+  width: var(--w);
+  left: clamp(
+    12px,
+    calc(var(--x) - var(--w) / 2),
+    calc(100% - 12px - var(--w))
+  );
+  opacity: 0;
+  /* Seks kort med uskarp bakgrunn ligger oppå en video. De som ikke vises,
+     skal ikke koste noe å tegne. */
+  visibility: hidden;
+  transform: translateY(6px) scale(0.97);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out),
+    visibility 0s 200ms;
+}
+
+.note[data-fit="true"] {
+  width: max-content;
+  max-width: var(--w);
+  left: var(--x);
+  translate: -50% 0;
+}
+
+.note[data-on="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 280ms var(--ease-out) var(--wait),
+    transform 420ms var(--ease-out) var(--wait),
+    visibility 0s var(--wait);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .outline[data-done="true"] {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 0.45;
+    transition: opacity 320ms var(--ease-out);
+  }
+
+  .stem line {
+    stroke-dashoffset: 0;
+    transition: opacity 200ms var(--ease-out);
+  }
+
+  .stem[data-on="true"] line {
+    transition: opacity 200ms var(--ease-out);
+  }
+
+  .note,
+  .note[data-on="true"] {
+    transform: none;
+    transition:
+      opacity 200ms var(--ease-out),
+      visibility 0s;
+  }
+
+  .note:not([data-on="true"]) {
+    transition:
+      opacity 200ms var(--ease-out),
+      visibility 0s 200ms;
+  }
+}
